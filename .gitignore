@@ -1,0 +1,17 @@
+# Downloaded/generated test data — fetched fresh by bin/download_test_data.sh
+data/
+
+# Nextflow run artifacts
+work/
+.nextflow/
+.nextflow.log*
+results*/
+
+# Stray remote index files samtools/tabix sometimes cache in cwd during
+# range queries against ftp/https URLs
+*.bam.bai
+*.vcf.gz.tbi
+!resources/known_sites/*.vcf.gz.tbi
+
+# OS / editor
+.DS_Store

@@ -1,0 +1,4 @@
+variant_type,true_positives_call,true_positives_truth,false_positives,false_negatives,precision,recall,f1
+SNP,7644,7644,28,50,0.9964,0.9935,0.9949
+INDEL,1166,1166,17,20,0.9856,0.9831,0.9844
+ALL,8810,8810,45,70,0.9949,0.9921,0.9935

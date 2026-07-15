@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: variantcall
+          environment-file: environment.yml
+
+      - name: Install Nextflow
+        shell: bash -l {0}
+        run: conda install -n variantcall -c conda-forge -c bioconda nextflow pandas matplotlib -y
+
+      - name: Fetch region-sliced test data
+        shell: bash -l {0}
+        run: bin/download_test_data.sh
+
+      - name: Run pipeline (small chr20 test region)
+        shell: bash -l {0}
+        # No -profile conda here: the runner's active conda env already has
+        # every tool on PATH (set up above), so there's no need to make
+        # Nextflow solve and build a second, separate conda env per process.
+        # -profile conda is there for end users who just want `nextflow run
+        # main.nf -profile conda` to work with zero pre-installed tools.
+        run: nextflow run main.nf -profile test
+
+      - name: Show concordance summary
+        if: always()
+        run: cat results/concordance/*.concordance_summary.csv || true
+
+      - name: Upload pipeline results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-results
+          path: |
+            results/
+            .nextflow.log
+          retention-days: 7
